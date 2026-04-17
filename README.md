@@ -1,74 +1,74 @@
-````markdown
-# ⛅ Weather App - Angular (Open-Meteo)
+# ⛅ Weather App - Angular
 
-Questa è un'applicazione web reattiva e moderna sviluppata con **Angular**, progettata per fornire previsioni meteorologiche accurate in tempo reale. L'interfaccia è caratterizzata da un design vivace in stile "comic/brutalism" con un'esperienza utente fluida grazie alla ricerca predittiva.
-
----
+Questa è un'applicazione web reattiva e moderna sviluppata con **Angular**, progettata per fornire previsioni meteorologiche accurate in tempo reale. L'interfaccia è caratterizzata da un design vivace in stile "cartoon/comic" con un'esperienza utente fluida grazie alla ricerca predittiva.
 
 ## 🚀 Funzionalità Principali
 
-- **Ricerca Predittiva (Autocompletamento):** Mentre l'utente digita, l'app suggerisce le città corrispondenti utilizzando l'API di geocodifica.
-- **Meteo in Tempo Reale:** Visualizzazione immediata di temperatura, umidità, velocità del vento e precipitazioni.
-- **Previsioni a 6 Giorni:** Una sezione dedicata mostra l'andamento del tempo per la settimana successiva.
-- **Design Responsive:** Layout ottimizzato per ogni dispositivo con animazioni fluide e colori accesi.
-
----
+* **Ricerca Predittiva (Autocompletamento):** Mentre l'utente digita, l'app suggerisce le città corrispondenti utilizzando l'endpoint di geocodifica.
+* **Meteo in Tempo Reale:** Visualizzazione immediata di temperatura, umidità, velocità del vento e precipitazioni della città selezionata.
+* **Previsioni a 6 Giorni:** Una sezione dedicata mostra l'andamento del tempo per la settimana successiva, incluse le temperature minime e massime.
+* **Geocodifica Integrata:** Converte i nomi delle città in coordinate (latitudine/longitudine) per interrogare i dati meteo.
+* **Design Responsive:** Layout ottimizzato per dispositivi mobili e desktop con uno stile visivo unico basato su ombre marcate e colori accesi.
 
 ## 🛠 Tech Stack
 
-- **Framework:** Angular (Standalone Components)
-- **API Esterne:** [Open-Meteo API](https://open-meteo.com/)
-- **State Management:** Gestione reattiva tramite `RxJS` (DebounceTime, SwitchMap)
-- **Styling:** CSS3 personalizzato con Google Fonts (_Bangers_ e _Nunito_)
+* **Framework:** Angular (Standalone Components)
+* **Linguaggio:** TypeScript
+* **Styling:** CSS3 (con Google Fonts: *Bangers* e *Nunito*)
+* **API Esterne:** [Open-Meteo API](https://open-meteo.com/) (Geocoding & Forecast)
+* **State Management:** Gestione reattiva tramite `RxJS` (Subjects, DebounceTime, SwitchMap)
 
----
+## 📁 Struttura del Progetto
 
-## 📁 Struttura dei File Principali
+Il cuore dell'applicazione si trova nella cartella `src/app/`:
 
-- `src/app/app.ts`: Gestisce la logica della UI e la cattura dell'input utente tramite `Subject`.
-- `src/app/weather.ts`: Il cuore dei dati. Gestisce le chiamate HTTP e la formattazione delle risposte API.
-- `src/app/app.html`: Template dichiarativo che utilizza la nuova sintassi dei control flow (`@if`, `@for`).
-- `src/app/app.css`: Gestisce l'identità visiva dell'app, incluse le animazioni `popIn` per i risultati.
-
----
+* `app.ts`: Componente principale (`AppComponent`). Gestisce la logica della UI, la cattura dell'input utente e la sottoscrizione ai servizi.
+* `weather.ts`: `WeatherService`. Incapsula tutte le chiamate HTTP verso le API esterne.
+* `app.html` / `app.css`: Template e stili personalizzati.
+* `app.config.ts`: Configurazione dell'applicazione (routing e provider globali).
 
 ## ⚙️ Dettagli Tecnici per Sviluppatori
 
-### Performance della Ricerca
-
-Per evitare chiamate API eccessive, la ricerca utilizza un operatore di **debounce**:
-
+### 1. Gestione della Ricerca (Performance)
+Per evitare chiamate API eccessive ad ogni pressione di un tasto, è stato implementato un sistema basato su **RxJS**:
 ```typescript
 this.inputSubject.pipe(
-  debounceTime(300),
-  distinctUntilChanged(),
-  switchMap(query => ...)
+  debounceTime(300),          // Attende 300ms di inattività
+  distinctUntilChanged(),     // Esegue la chiamata solo se l'input è cambiato
+  switchMap(query => ...)     // Annulla le chiamate precedenti se ne inizia una nuova
 )
 ```
-````
 
-### Formattazione Dati
+### 2. Integrazione API
+Il servizio `WeatherService` esegue due operazioni principali:
+1.  **Geocoding:** Trasforma una stringa (es: "Roma") in dati strutturati (lat, lon, nazione).
+2.  **Forecast:** Utilizza le coordinate per ottenere i dati meteorologici correnti e le previsioni giornaliere.
 
-Il `WeatherService` non si limita a scaricare i dati, ma calcola l'umidità media giornaliera e mappa i codici WMO in emoji intuitive tramite la funzione `getWeatherEmoji()`.
-
----
+### 3. Logica delle Emoji
+L'app mappa i `weathercode` numerici restituiti dall'API (standard WMO) in emoji corrispondenti tramite la funzione `getWeatherEmoji(code)`, rendendo l'interfaccia intuitiva.
 
 ## 🔧 Installazione e Avvio
 
-1. **Clona il repository:**
+1.  **Clona il repository:**
+    ```bash
+    git clone [url-del-tuo-repo]
+    cd weather-app
+    ```
 
-   ```bash
-   git clone [https://github.com/tuo-username/weather-app.git](https://github.com/tuo-username/weather-app.git)
-   ```
+2.  **Installa le dipendenze:**
+    ```bash
+    npm install
+    ```
 
-2. **Installa le dipendenze:**
+3.  **Avvia il server di sviluppo:**
+    ```bash
+    ng serve
+    ```
+    L'app sarà disponibile all'indirizzo `http://localhost:4200/`.
 
-   ```bash
-   npm install
-   ```
-
-3. **Avvia il server di sviluppo:**
-   ```bash
-   ng serve
-   ```
-   L'app sarà disponibile all'indirizzo `http://localhost:4200/`.
+## 🧪 Testing
+Per eseguire i test unitari (Karma/Jasmine):
+```bash
+ng test
+```
+I test coprono la creazione del componente (`app.spec.ts`) e l'iniezione corretta del servizio meteo (`weather.spec.ts`).
